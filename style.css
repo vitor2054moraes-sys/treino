@@ -3,16 +3,18 @@
   --fundo: #0f1115; --cartao: #181c23; --cartao2: #1f242d; --linha: #2b313c;
   --texto: #e8ecf2; --suave: #a0aab9; --cor: #4f8cff; --ok: #3ccf7f; --atencao: #f0b04a; --perigo: #ff6b6f;
   --raio: 14px;
+  --esq: max(16px, env(safe-area-inset-left)); --dir: max(16px, env(safe-area-inset-right));   /* fora do recorte da câmera */
   --fonte: system-ui, -apple-system, Roboto, "Segoe UI", sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
-*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+*, *::before, *::after { box-sizing: border-box; }
+button, a, label, summary { -webkit-tap-highlight-color: rgb(255 255 255 / 16%); touch-action: manipulation; }   /* o toque dá sinal na hora */
 body { margin: 0; padding: 0 0 150px; background: var(--fundo); color: var(--texto); font: 400 1rem/1.45 var(--fonte); }
 :focus-visible { outline: 3px solid var(--cor); outline-offset: 2px; }
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Topo com as abas (preso no alto) */
-.topo { position: sticky; top: 0; z-index: 20; padding: 12px 16px 0; padding-top: max(12px, env(safe-area-inset-top));
+.topo { position: sticky; top: 0; z-index: 20; padding: max(12px, env(safe-area-inset-top)) var(--dir) 0 var(--esq);
   background: var(--fundo); border-bottom: 1px solid var(--linha); }
 .marca { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--cor); font-size: .8rem; font-weight: 800;
   letter-spacing: .12em; text-transform: uppercase; }
@@ -22,7 +24,7 @@ h1 { margin: 2px 0 0; font-size: 1.25rem; letter-spacing: -.01em; }
 .abas button { flex: 1; padding: 11px 0; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--suave);
   font: 650 .9rem var(--fonte); cursor: pointer; }
 .abas button[aria-selected="true"] { color: var(--texto); border-color: var(--cor); }
-main { max-width: 640px; margin: 0 auto; padding: 16px; }
+main { max-width: 640px; margin: 0 auto; padding: 16px var(--dir) 16px var(--esq); }
 .aba { display: none; }
 .aba.ativa { display: block; }
 
@@ -65,7 +67,7 @@ textarea { width: 100%; height: 120px; margin-bottom: 8px; padding: 10px; border
 .marcar input { width: 20px; height: 20px; accent-color: var(--cor); }
 
 /* Cronômetro (preso embaixo, compacto) */
-#doca { position: fixed; right: 0; bottom: 0; left: 0; z-index: 30; padding: 10px 12px; padding-bottom: max(10px, env(safe-area-inset-bottom));
+#doca { position: fixed; right: 0; bottom: 0; left: 0; z-index: 30; padding: 10px var(--dir) max(10px, env(safe-area-inset-bottom)) var(--esq);
   background: #151922; border-top: 1px solid var(--linha); }
 .linha-relogio { display: flex; align-items: center; gap: 8px; max-width: 640px; margin: 0 auto; }
 .linha-relogio > div { flex: 1; }
