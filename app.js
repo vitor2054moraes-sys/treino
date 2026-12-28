@@ -29,22 +29,31 @@ const PRANCHA = { min: 30, max: 45 };
 /* ========================================================= 2. DADOS */
 const CHAVE = "forca.v2";   // a mesma de antes: o histórico continua
 
+const numero = (v) => Number.isFinite(v) && v >= 0 && v <= 1000;
+const conhecido = (k) => Object.hasOwn(EX, k);
+
 // Confere uma cópia (salva ou importada): cargas de exercícios conhecidos, números de verdade, sessões com o formato certo.
 function valido(d) {
-  const numero = (v) => Number.isFinite(v) && v >= 0 && v <= 1000;
-  if (!d || typeof d !== "object" || !d.loads || typeof d.loads !== "object") return false;
-  if (!Object.entries(d.loads).every(([k, v]) => EX[k] && numero(v))) return false;
+  if (!d || typeof d !== "object" || !d.loads || typeof d.loads !== "object" || !Object.keys(d.loads).length) return false;
+  if (!Object.entries(d.loads).every(([k, v]) => conhecido(k) && numero(v))) return false;
   if (d.next !== undefined && !["A", "B"].includes(d.next)) return false;
   if (d.log !== undefined && !Array.isArray(d.log)) return false;
   return (d.log || []).every((s) => s && ["A", "B"].includes(s.t) && typeof s.d === "string" && s.ex && typeof s.ex === "object"
-    && Object.entries(s.ex).every(([k, v]) => EX[k] && v && numero(v.w) && Array.isArray(v.reps) && v.reps.every(numero))
+    && Object.entries(s.ex).every(([k, v]) => conhecido(k) && v && numero(v.w) && Array.isArray(v.reps) && v.reps.every(numero))
     && Array.isArray(s.msg) && s.msg.every((m) => typeof m === "string"));
 }
+
+// Só os números que valem, dos exercícios que existem; o que falta vem do padrão. Sem isto, uma cópia pela metade (sem uma
+// carga, sem as falhas) ficava guardada e o app não abria mais.
+const porExercicio = (dados, padrao = {}) => ({ ...padrao,
+  ...Object.fromEntries(Object.entries(dados || {}).filter(([k, v]) => conhecido(k) && numero(v))) });
+const completar = (d) => ({ loads: porExercicio(d.loads, PADRAO.loads), fails: porExercicio(d.fails),
+  floor: porExercicio(d.floor, PADRAO.floor), next: d.next || PADRAO.next, log: d.log || [] });
 
 function carregar() {
   try {
     const salvo = JSON.parse(localStorage.getItem(CHAVE));
-    if (valido(salvo)) return { ...structuredClone(PADRAO), ...salvo };
+    if (valido(salvo)) return completar(salvo);
   } catch { /* estragado: volta ao padrão */ }
   return structuredClone(PADRAO);
 }
@@ -163,7 +172,7 @@ function encerrar() {
 function desfazer() {
   if (!S.log.length || !confirm("Desfazer a última sessão? As cargas voltam ao que eram antes dela.")) return;
   const s = S.log.shift();
-  if (s.prev) { S.loads = s.prev.loads; S.fails = s.prev.fails; }
+  if (s.prev) { S.loads = porExercicio(s.prev.loads, S.loads); S.fails = porExercicio(s.prev.fails); }
   S.next = s.t;
   salvar();
   desenhar();
@@ -186,7 +195,7 @@ function importar() {
   try { d = JSON.parse($("#importar").value); } catch { d = null; }
   if (!valido(d)) { alert("Esta cópia não está no formato do Ferro. Nada foi alterado."); return; }
   if (!confirm("Substituir os dados de agora por esta cópia?")) return;
-  S = { ...structuredClone(PADRAO), ...d };
+  S = completar(d);
   salvar();
   desenhar();
   $("#importar").value = "";
